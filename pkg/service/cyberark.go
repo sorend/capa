@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/go-resty/resty/v2"
 )
@@ -16,10 +17,6 @@ type CyberArkClient struct {
 type cyberArkLoginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
-}
-
-type cyberArkPasswordResponse struct {
-	Content string `json:"Content"`
 }
 
 func NewCyberArkClient(caCertPath string, apiURL string) (*CyberArkClient, error) {
@@ -57,41 +54,39 @@ func (c *CyberArkClient) Login(username string, password string) (*CyberArkSessi
 func (c *CyberArkClient) GetAccounts(s *CyberArkSession) ([]*CyberArkAccount, error) {
 	var accounts CyberArkAccounts
 	resp, err := c.client.R().
-		SetAuthToken(s.Token).
+		SetHeader("authorization", s.Token).
 		SetResult(&accounts).
 		Get(fmt.Sprintf("%s/Accounts", c.apiURL))
 	if err != nil {
 		return nil, err
 	}
 	if resp.IsError() {
-		return nil, errors.New("response is failure")
+		return nil, errors.New("response is failure 1")
 	}
 	return accounts.Values, nil
 }
 
 func (c *CyberArkClient) GetPassword(s *CyberArkSession, accountId string, machineName string) (string, error) {
-	var result cyberArkPasswordResponse
 	resp, err := c.client.R().
-		SetAuthToken(s.Token).
+		SetHeader("authorization", s.Token).
 		SetBody(map[string]any{
 			"reason":     "Daily extract of passwords",
 			"ActionType": "show",
 			"Machine":    machineName,
 		}).
-		SetResult(&result).
 		Post(fmt.Sprintf("%s/Accounts/%s/Password/Retrieve", c.apiURL, accountId))
 	if err != nil {
 		return "", err
 	}
 	if resp.IsError() {
-		return "", errors.New("response is failure")
+		return "", errors.New("response is failure 2")
 	}
-	return result.Content, nil
+	return strings.Replace(string(resp.Body()), "\"", "", 2), nil
 }
 
 func (c *CyberArkClient) Logoff(s *CyberArkSession) error {
 	_, err := c.client.R().
-		SetAuthToken(s.Token).
+		SetHeader("authorization", s.Token).
 		SetBody(`{}`).
 		Post(fmt.Sprintf("%s/auth/Logoff", c.apiURL))
 	return err

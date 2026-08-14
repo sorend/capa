@@ -1,7 +1,8 @@
 package service
 
 import (
-	"os"
+	"errors"
+	"fmt"
 	"os/exec"
 	"path"
 	"strings"
@@ -18,8 +19,16 @@ type PassStore struct {
 func runPass(passCommand string, password string, arg ...string) error {
 	cmd := exec.Command(passCommand, arg...)
 	cmd.Stdin = strings.NewReader(password + "\n")
-	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		var exitErr *exec.ExitError
+		msg := strings.TrimSpace(string(output))
+		if errors.As(err, &exitErr) && msg != "" {
+			return fmt.Errorf("pass %s failed: %s", arg, msg)
+		}
+		return fmt.Errorf("pass %s: %w", arg, err)
+	}
+	return nil
 }
 
 func slugify(component string) string {
@@ -40,8 +49,11 @@ func (p *PassStore) path(secret *CyberArkSecret) string {
 	return path.Join(components...)
 }
 
+// pass insert reads the password once only in echo mode (-e); without it the
+// password is read twice (enter + retype) and the second read hits EOF when
+// stdin is a pipe, making insert fail silently.
 func (p *PassStore) Save(secret *CyberArkSecret) error {
-	return runPass(p.PassCommand, secret.Password, "insert", "-f", p.path(secret))
+	return runPass(p.PassCommand, secret.Password, "insert", "-e", "-f", p.path(secret))
 }
 
 type CyberArkSecret struct {
