@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/sorend/ca1p/cmd"
+	"github.com/sorend/capa/cmd"
 )
 
 func main() {

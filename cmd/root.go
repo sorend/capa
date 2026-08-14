@@ -6,7 +6,7 @@ import (
 	"os/user"
 	"strings"
 
-	"github.com/sorend/ca1p/pkg/service"
+	"github.com/sorend/capa/pkg/service"
 	"github.com/spf13/cobra"
 )
 
@@ -18,16 +18,16 @@ var CaCert string
 
 var version = "dev"
 
-var TargetVault string
-var OpCommand string
+var TargetPrefix string
+var PassCommand string
 
 var rootCmd = &cobra.Command{
-	Use:          "ca1p",
-	Short:        "ca1p: CyberArk to 1Password syncer",
+	Use:          "capa",
+	Short:        "capa: CyberArk to 1Password syncer",
 	SilenceUsage: true,
 	Version:      version,
 	Long: `
-ca1p: Commandline tool for extracting daily passwords from CyberArk into 1Password.`,
+capa: Commandline tool for extracting daily passwords from CyberArk into 1Password.`,
 }
 
 var syncCmd = &cobra.Command{
@@ -39,13 +39,13 @@ var syncCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		return s.Sync(OpCommand, TargetVault)
+		return s.Sync(PassCommand, TargetPrefix)
 	},
 }
 
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintf(os.Stderr, "%s", err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
@@ -64,8 +64,8 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&VaultURL, "url", "u", "", "URL of the CyberArk vault")
 	rootCmd.PersistentFlags().StringVarP(&CaCert, "cacert", "", "", "CA certificate (PEM) to trust for the CyberArk vault")
 
-	syncCmd.Flags().StringVarP(&TargetVault, "vault", "v", "Cyberark", "The vault to use")
-	syncCmd.Flags().StringVarP(&OpCommand, "op-command", "O", "op", "The `op` command to use")
+	syncCmd.Flags().StringVarP(&TargetPrefix, "prefix", "v", "cyberark", "The prefix to use for pass entries")
+	syncCmd.Flags().StringVarP(&PassCommand, "pass-command", "O", "pass", "The `pass` command to use")
 
 	rootCmd.AddCommand(syncCmd)
 }

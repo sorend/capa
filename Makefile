@@ -3,7 +3,7 @@ BIN_DIR = $(HOME)/.local/bin
 
 GO_FILES = $(shell find . -type f -name "*.go")
 
-BIN_NAME = ca1p
+BIN_NAME = capa
 LINUX_OUTPUT_FILE = $(BIN_NAME)-$(VERSION)-linux-amd64
 LINUX_ARM64_OUTPUT_FILE = $(BIN_NAME)-$(VERSION)-linux-arm64
 MAC_OUTPUT_FILE = $(BIN_NAME)-$(VERSION)-darwin-amd64

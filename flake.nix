@@ -21,19 +21,19 @@
       in
       {
         packages = rec {
-          default = ca1p;
+          default = capa;
 
-          ca1p = pkgs.buildGoModule {
-            pname = "ca1p";
+          capa = pkgs.buildGoModule {
+            pname = "capa";
             inherit version;
             src = self;
 
-            vendorHash = "sha256-KNFE4tEpBtVTMn+0sVLlKYu9IyUORFeYZH+c3cVobns=";
+            vendorHash = "sha256-6HukTP9G2Ynmij891sk2YBXJGo2wrK0OAe897kvt3Dk=";
 
             ldflags = [
               "-s"
               "-w"
-              "-X github.com/sorend/ca1p/cmd.version=${version}"
+              "-X github.com/sorend/capa/cmd.version=${version}"
             ];
 
             meta = with pkgs.lib; {
@@ -42,8 +42,8 @@
                 Small Go CLI to sync passwords from CyberArk into 1Password.
                 Passwords are entered via a terminal prompt.
               '';
-              homepage = "https://github.com/sorend/ca1p";
-              mainProgram = "ca1p";
+              homepage = "https://github.com/sorend/capa";
+              mainProgram = "capa";
             };
           };
         };

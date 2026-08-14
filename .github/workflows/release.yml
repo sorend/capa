@@ -47,9 +47,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ github.ref_name }}" \
-            ca1p-${{ github.ref_name }}-linux-amd64 \
-            ca1p-${{ github.ref_name }}-linux-arm64 \
-            ca1p-${{ github.ref_name }}-darwin-amd64 \
-            ca1p-${{ github.ref_name }}-darwin-arm64 \
+            capa-${{ github.ref_name }}-linux-amd64 \
+            capa-${{ github.ref_name }}-linux-arm64 \
+            capa-${{ github.ref_name }}-darwin-amd64 \
+            capa-${{ github.ref_name }}-darwin-arm64 \
             --title "${{ github.ref_name }}" \
             --generate-notes
